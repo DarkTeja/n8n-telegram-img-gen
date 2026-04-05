@@ -1,0 +1,191 @@
+{
+  "name": "My workflow 4",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f7769257-7a5a-4cb7-8651-bcb08f8eac93",
+      "name": "Telegram Trigger",
+      "webhookId": "9f2f7681-f479-4775-8b30-8f3b62dd0cf4",
+      "credentials": {
+        "telegramApi": {
+          "id": "HlThYUkUT4qnpcPn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=you are the prompt engineer based and your job is to the given text enhance the text provided or userstext and the prompt should be less than 4000 chars\n\nusers text :- {{ $json.message.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "03dc2089-e0b2-4011-99ea-1a83d80a0d3a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        232,
+        224
+      ],
+      "id": "250cae30-a5fe-4a89-a5eb-ccc66f62296a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Fcqhw23yRIM3dQbq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "prompt": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        576,
+        0
+      ],
+      "id": "a25060a4-51fb-4625-876d-1c4aec30fd4b",
+      "name": "Generate an image",
+      "credentials": {
+        "openAiApi": {
+          "id": "Zm8ryl9fMjXMDdtv",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "5bd32cfb-4c8a-444d-9b4e-11113404a76f",
+      "name": "Send a photo message",
+      "webhookId": "0a028757-712d-4e7f-805c-ffafd767399d",
+      "credentials": {
+        "telegramApi": {
+          "id": "HlThYUkUT4qnpcPn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        320
+      ],
+      "id": "e3179331-96ba-425d-bdff-45ac89221d20",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "daf9e49e-79be-4873-9816-07bd10cc31c8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cb79129214b68b07bb602a7508fee70758138d55a7fab3943cddf0b7b92e35cd"
+  },
+  "id": "Kc86oNXSwSNyCKDe",
+  "tags": []
+}
